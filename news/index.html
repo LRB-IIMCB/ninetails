@@ -55,7 +55,7 @@ body, .contents, .contents p, .contents li,
 
     <a class="navbar-brand me-2" href="../index.html">ninetails</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -97,6 +97,19 @@ body, .contents, .contents p, .contents li,
       <small>Source: <a href="https://github.com/LRB-IIMCB/ninetails/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.0.1" id="ninetails-201-development">ninetails 2.0.1 (development)<a class="anchor" aria-label="anchor" href="#ninetails-201-development"></a></h2>
+<div class="section level3">
+<h3 id="visualisation-2-0-1">Visualisation<a class="anchor" aria-label="anchor" href="#visualisation-2-0-1"></a></h3>
+<ul><li>
+<strong><code><a href="../reference/plot_nonA_metaplot.html">plot_nonA_metaplot()</a></code></strong> plots the distribution of non-A residues along poly(A) tails, for one residue or all, on one plot or in separate panels.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="bug-fixes-2-0-1">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-2-0-1"></a></h3>
+<ul><li>
+<strong><code><a href="../reference/count_nonA_abundance.html">count_nonA_abundance()</a></code> now counts reads, not residues.</strong> A read with two or more non-As was counted once per residue, which inflated the <code>two</code> and <code>more</code> categories in <code><a href="../reference/plot_nonA_abundance.html">plot_nonA_abundance()</a></code>. The function also works with the default <code>grouping_factor = NA</code>, which failed before. Contributed by Chen-Yang Su (<a href="https://github.com/LRB-IIMCB/ninetails/issues/24" class="external-link">#24</a>) - Dziękuję!</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.0.0" id="ninetails-200-major-release">ninetails 2.0.0 (major release)<a class="anchor" aria-label="anchor" href="#ninetails-200-major-release"></a></h2>
 <div class="section level3">

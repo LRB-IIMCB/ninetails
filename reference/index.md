@@ -264,6 +264,8 @@ classification results, and statistical summaries.
 - [`plot_nonA_abundance()`](https://LRB-IIMCB.github.io/ninetails/reference/plot_nonA_abundance.md)
   : Plot abundances of reads with given amount of non-A residues per
   read
+- [`plot_nonA_metaplot()`](https://LRB-IIMCB.github.io/ninetails/reference/plot_nonA_metaplot.md)
+  : Metaplot of non-A residue positions along the poly(A) tail
 - [`plot_panel_characteristics()`](https://LRB-IIMCB.github.io/ninetails/reference/plot_panel_characteristics.md)
   : Plot panel characteristics of ninetails output
 - [`plot_residue_counts()`](https://LRB-IIMCB.github.io/ninetails/reference/plot_residue_counts.md)
