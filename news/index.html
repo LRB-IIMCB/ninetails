@@ -108,6 +108,8 @@ body, .contents, .contents p, .contents li,
 <h3 id="bug-fixes-2-0-1">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-2-0-1"></a></h3>
 <ul><li>
 <strong><code><a href="../reference/count_nonA_abundance.html">count_nonA_abundance()</a></code> now counts reads, not residues.</strong> A read with two or more non-As was counted once per residue, which inflated the <code>two</code> and <code>more</code> categories in <code><a href="../reference/plot_nonA_abundance.html">plot_nonA_abundance()</a></code>. The function also works with the default <code>grouping_factor = NA</code>, which failed before. Contributed by Chen-Yang Su (<a href="https://github.com/LRB-IIMCB/ninetails/issues/24" class="external-link">#24</a>) - Dziękuję!</li>
+<li>
+<code><a href="../reference/plot_nonA_abundance.html">plot_nonA_abundance()</a></code> works with the default <code>grouping_factor = NA</code>, which failed before.</li>
 </ul></div>
 </div>
     <div class="section level2">

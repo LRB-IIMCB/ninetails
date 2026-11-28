@@ -371,6 +371,12 @@ decorated reads in each sample.</p>
 <p>The legend shows three categories: <strong>single</strong> (one non-A
 per read), <strong>two</strong> (exactly two), and <strong>more</strong>
 (three or more).</p>
+<p>The figure below was produced from simulated data with two groups of
+reads (WT and KO).</p>
+<div class="float">
+<img src="../reference/figures/nonA_abundance.png" alt="Bar chart showing the frequency of reads with one, two, or more non-A residues in two groups"><div class="figcaption">Bar chart showing the frequency of reads with
+one, two, or more non-A residues in two groups</div>
+</div>
 <hr>
 </div>
 </div>
@@ -529,13 +535,108 @@ positions of C residues</div>
 </div>
 </div>
 <div class="section level2">
+<h2 id="non-a-position-metaplot">Non-A position metaplot<a class="anchor" aria-label="anchor" href="#non-a-position-metaplot"></a>
+</h2>
+<p><code><a href="../reference/plot_nonA_metaplot.html">plot_nonA_metaplot()</a></code> shows where non-adenosine residues
+are located within poly(A) tails, pooled over all reads. Positions are
+binned and the fraction of each residue’s occurrences in each bin is
+drawn as a line. The fractions of a given residue sum to 1, so the plot
+shows the positional distribution of non-As, not how frequent they are.
+An alternative to rug plots.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">plt</span> <span class="op">&lt;-</span> <span class="fu">ninetails</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_nonA_metaplot.html">plot_nonA_metaplot</a></span><span class="op">(</span></span>
+<span>  residue_data <span class="op">=</span> <span class="va">residue_data</span>,</span>
+<span>  position     <span class="op">=</span> <span class="st">"relative"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">plt</span><span class="op">)</span></span></code></pre></div>
+<div class="section level3">
+<h3 id="parameters-5">Parameters<a class="anchor" aria-label="anchor" href="#parameters-5"></a>
+</h3>
+<table class="table">
+<colgroup>
+<col width="25%">
+<col width="25%">
+<col width="25%">
+<col width="25%">
+</colgroup>
+<thead><tr class="header">
+<th>Parameter</th>
+<th>Type</th>
+<th>Default</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>residue_data</code></td>
+<td>data.frame</td>
+<td><em>required</em></td>
+<td>Non-A residue table</td>
+</tr>
+<tr class="even">
+<td><code>grouping_factor</code></td>
+<td>character</td>
+<td><code>NA</code></td>
+<td>Grouping column; each group is drawn in a separate panel</td>
+</tr>
+<tr class="odd">
+<td><code>position</code></td>
+<td>character</td>
+<td><code>"relative"</code></td>
+<td>X-axis: <code>"relative"</code> (0 = 5’ end, 1 = 3’ end, 20 bins),
+<code>"3prime"</code> or <code>"5prime"</code> (distance from the given
+end in nucleotides, binned every 5 nt)</td>
+</tr>
+<tr class="even">
+<td><code>base</code></td>
+<td>character</td>
+<td><code>"all"</code></td>
+<td>Residue to plot: <code>"C"</code>, <code>"G"</code>,
+<code>"U"</code>, or <code>"all"</code>
+</td>
+</tr>
+<tr class="odd">
+<td><code>facet</code></td>
+<td>logical</td>
+<td><code>FALSE</code></td>
+<td>If <code>TRUE</code>, each residue is drawn in a separate panel</td>
+</tr>
+</tbody>
+</table>
+<p>A single residue can be plotted, or each residue can be drawn in a
+separate panel. With <code>grouping_factor</code>, the panels form a
+grid with groups in rows and residues in columns:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Single residue</span></span>
+<span><span class="va">plt_U</span> <span class="op">&lt;-</span> <span class="fu">ninetails</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_nonA_metaplot.html">plot_nonA_metaplot</a></span><span class="op">(</span><span class="va">residue_data</span>, base <span class="op">=</span> <span class="st">"U"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># One panel per residue, split by sample</span></span>
+<span><span class="va">plt_grid</span> <span class="op">&lt;-</span> <span class="fu">ninetails</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_nonA_metaplot.html">plot_nonA_metaplot</a></span><span class="op">(</span></span>
+<span>  residue_data    <span class="op">=</span> <span class="va">residue_data</span>,</span>
+<span>  grouping_factor <span class="op">=</span> <span class="st">"sample_name"</span>,</span>
+<span>  facet           <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<blockquote>
+<p><strong>Note:</strong> Position estimates are approximate, so the
+plot should be read as a trend, not as exact coordinates.</p>
+</blockquote>
+<p>The figure below was produced from simulated data, in which U
+residues were placed mostly at the 3’ end of the tail (uridylation),
+while C and G residues were placed internally.</p>
+<div class="float">
+<img src="../reference/figures/metaplot.png" alt="Line plot showing the distribution of C, G, and U residues along poly(A) tails, with U enriched at the 3’ end"><div class="figcaption">Line plot showing the distribution of C, G, and
+U residues along poly(A) tails, with U enriched at the 3’ end</div>
+</div>
+<hr>
+</div>
+</div>
+<div class="section level2">
 <h2 id="panel-characteristics">Panel characteristics<a class="anchor" aria-label="anchor" href="#panel-characteristics"></a>
 </h2>
 <p><code><a href="../reference/plot_panel_characteristics.html">plot_panel_characteristics()</a></code> produces a multi-panel
 summary of the full tail composition for a dataset or subset (e.g., a
 single sample, group, or transcript). The resulting plot can be aligned
 from either the 5’ or 3’ end of the tail.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">plt</span> <span class="op">&lt;-</span> <span class="fu">ninetails</span><span class="fu">::</span><span class="fu"><a href="../reference/plot_panel_characteristics.html">plot_panel_characteristics</a></span><span class="op">(</span></span>
 <span>  input_residue_data            <span class="op">=</span> <span class="va">residue_data</span>,</span>
 <span>  input_class_data              <span class="op">=</span> <span class="va">class_data</span>,</span>
@@ -546,7 +647,7 @@ from either the 5’ or 3’ end of the tail.</p>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">plt</span><span class="op">)</span></span></code></pre></div>
 <div class="section level3">
-<h3 id="parameters-5">Parameters<a class="anchor" aria-label="anchor" href="#parameters-5"></a>
+<h3 id="parameters-6">Parameters<a class="anchor" aria-label="anchor" href="#parameters-6"></a>
 </h3>
 <table class="table">
 <colgroup>
@@ -631,7 +732,7 @@ pipeline (<code><a href="../reference/check_tails_guppy.html">check_tails_guppy(
 <p>The <code><a href="../reference/nanopolish_qc.html">nanopolish_qc()</a></code> and
 <code><a href="../reference/plot_nanopolish_qc.html">plot_nanopolish_qc()</a></code> functions allow visualization of QC
 tags assigned by the Nanopolish polya function.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Summarise QC tags per sample</span></span>
 <span><span class="va">qc_summary</span> <span class="op">&lt;-</span> <span class="fu">ninetails</span><span class="fu">::</span><span class="fu"><a href="../reference/nanopolish_qc.html">nanopolish_qc</a></span><span class="op">(</span></span>
 <span>  <span class="va">class_data</span>,</span>
@@ -717,7 +818,7 @@ distribution</div>
 <p>For interactive exploration of all plots described above, ninetails
 provides a Shiny dashboard. See <code><a href="../articles/shiny_app.html">vignette("shiny_app")</a></code> for
 details.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">ninetails</span><span class="fu">::</span><span class="fu"><a href="../reference/launch_signal_browser.html">launch_signal_browser</a></span><span class="op">(</span></span>
 <span>  class_file   <span class="op">=</span> <span class="st">"/path/to/read_classes.txt"</span>,</span>
 <span>  residue_file <span class="op">=</span> <span class="st">"/path/to/nonadenosine_residues.txt"</span></span>
@@ -766,44 +867,49 @@ details.</p>
 <td><code>residue_data</code></td>
 </tr>
 <tr class="even">
+<td><code><a href="../reference/plot_nonA_metaplot.html">plot_nonA_metaplot()</a></code></td>
+<td>Non-A position distribution along the tail</td>
+<td><code>residue_data</code></td>
+</tr>
+<tr class="odd">
 <td><code><a href="../reference/plot_panel_characteristics.html">plot_panel_characteristics()</a></code></td>
 <td>Multi-panel composition summary</td>
 <td>
 <code>class_data</code> + <code>residue_data</code>
 </td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code><a href="../reference/plot_nanopolish_qc.html">plot_nanopolish_qc()</a></code></td>
 <td>Nanopolish QC tag distribution</td>
 <td>
 <code><a href="../reference/nanopolish_qc.html">nanopolish_qc()</a></code> output</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code><a href="../reference/plot_squiggle_fast5.html">plot_squiggle_fast5()</a></code></td>
 <td>Full read signal (fast5)</td>
 <td>Fast5 files</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code><a href="../reference/plot_squiggle_pod5.html">plot_squiggle_pod5()</a></code></td>
 <td>Full read signal (POD5)</td>
 <td>POD5 files</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code><a href="../reference/plot_tail_range_fast5.html">plot_tail_range_fast5()</a></code></td>
 <td>Poly(A) tail signal (fast5)</td>
 <td>Fast5 files</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code><a href="../reference/plot_tail_range_pod5.html">plot_tail_range_pod5()</a></code></td>
 <td>Poly(A) tail signal (POD5)</td>
 <td>POD5 files</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code><a href="../reference/plot_tail_chunk.html">plot_tail_chunk()</a></code></td>
 <td>Signal segment</td>
 <td>Intermediate data</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>
 <code><a href="../reference/plot_gaf.html">plot_gaf()</a></code> / <code><a href="../reference/plot_multiple_gaf.html">plot_multiple_gaf()</a></code>
 </td>

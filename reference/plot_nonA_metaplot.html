@@ -176,7 +176,8 @@ or U are dropped with a warning.</p>
 <p>Position reporting modes:</p><dl><dt><code>"relative"</code></dt>
 <dd><p>Each tail is scaled to the 0-1 range
     (0 = 5' end, 1 = 3' end) and split into 20 equal bins, so tails of
-    different lengths can be overlaid.</p></dd>
+    different lengths can be overlaid. A residue lying exactly on a bin
+    edge is counted half in each of the two neighbouring bins.</p></dd>
 
   <dt><code>"3prime"</code></dt>
 <dd><p>Distance from the 3' end of the tail in

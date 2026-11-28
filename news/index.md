@@ -18,6 +18,8 @@
   The function also works with the default `grouping_factor = NA`, which
   failed before. Contributed by Chen-Yang Su
   ([\#24](https://github.com/LRB-IIMCB/ninetails/issues/24)) - Dziękuję!
+- [`plot_nonA_abundance()`](https://LRB-IIMCB.github.io/ninetails/reference/plot_nonA_abundance.md)
+  works with the default `grouping_factor = NA`, which failed before.
 
 ## ninetails 2.0.0 (major release)
 

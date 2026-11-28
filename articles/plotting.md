@@ -135,6 +135,15 @@ print(plt)
 The legend shows three categories: **single** (one non-A per read),
 **two** (exactly two), and **more** (three or more).
 
+The figure below was produced from simulated data with two groups of
+reads (WT and KO).
+
+![Bar chart showing the frequency of reads with one, two, or more non-A
+residues in two groups](../reference/figures/nonA_abundance.png)
+
+Bar chart showing the frequency of reads with one, two, or more non-A
+residues in two groups
+
 ------------------------------------------------------------------------
 
 ## Poly(A) tail length distribution
@@ -227,6 +236,67 @@ plt <- ninetails::plot_rug_density(rd_sub, base = "C", max_length = 200)
 residues](../reference/figures/rug_plot.png)
 
 Scatterplot with rug and density overlay showing positions of C residues
+
+------------------------------------------------------------------------
+
+## Non-A position metaplot
+
+[`plot_nonA_metaplot()`](https://LRB-IIMCB.github.io/ninetails/reference/plot_nonA_metaplot.md)
+shows where non-adenosine residues are located within poly(A) tails,
+pooled over all reads. Positions are binned and the fraction of each
+residue’s occurrences in each bin is drawn as a line. The fractions of a
+given residue sum to 1, so the plot shows the positional distribution of
+non-As, not how frequent they are. An alternative to rug plots.
+
+``` r
+
+plt <- ninetails::plot_nonA_metaplot(
+  residue_data = residue_data,
+  position     = "relative"
+)
+print(plt)
+```
+
+### Parameters
+
+| Parameter | Type | Default | Description |
+|----|----|----|----|
+| `residue_data` | data.frame | *required* | Non-A residue table |
+| `grouping_factor` | character | `NA` | Grouping column; each group is drawn in a separate panel |
+| `position` | character | `"relative"` | X-axis: `"relative"` (0 = 5’ end, 1 = 3’ end, 20 bins), `"3prime"` or `"5prime"` (distance from the given end in nucleotides, binned every 5 nt) |
+| `base` | character | `"all"` | Residue to plot: `"C"`, `"G"`, `"U"`, or `"all"` |
+| `facet` | logical | `FALSE` | If `TRUE`, each residue is drawn in a separate panel |
+
+A single residue can be plotted, or each residue can be drawn in a
+separate panel. With `grouping_factor`, the panels form a grid with
+groups in rows and residues in columns:
+
+``` r
+
+# Single residue
+plt_U <- ninetails::plot_nonA_metaplot(residue_data, base = "U")
+
+# One panel per residue, split by sample
+plt_grid <- ninetails::plot_nonA_metaplot(
+  residue_data    = residue_data,
+  grouping_factor = "sample_name",
+  facet           = TRUE
+)
+```
+
+> **Note:** Position estimates are approximate, so the plot should be
+> read as a trend, not as exact coordinates.
+
+The figure below was produced from simulated data, in which U residues
+were placed mostly at the 3’ end of the tail (uridylation), while C and
+G residues were placed internally.
+
+![Line plot showing the distribution of C, G, and U residues along
+poly(A) tails, with U enriched at the 3’
+end](../reference/figures/metaplot.png)
+
+Line plot showing the distribution of C, G, and U residues along poly(A)
+tails, with U enriched at the 3’ end
 
 ------------------------------------------------------------------------
 
@@ -352,6 +422,7 @@ ninetails::launch_signal_browser(
 | [`plot_nonA_abundance()`](https://LRB-IIMCB.github.io/ninetails/reference/plot_nonA_abundance.md) | Reads with 1, 2, 3+ non-A residues | `residue_data` |
 | [`plot_tail_distribution()`](https://LRB-IIMCB.github.io/ninetails/reference/plot_tail_distribution.md) | Poly(A) tail length density | `class_data` or merged table |
 | [`plot_rug_density()`](https://LRB-IIMCB.github.io/ninetails/reference/plot_rug_density.md) | Non-A position scatterplot with density | `residue_data` |
+| [`plot_nonA_metaplot()`](https://LRB-IIMCB.github.io/ninetails/reference/plot_nonA_metaplot.md) | Non-A position distribution along the tail | `residue_data` |
 | [`plot_panel_characteristics()`](https://LRB-IIMCB.github.io/ninetails/reference/plot_panel_characteristics.md) | Multi-panel composition summary | `class_data` + `residue_data` |
 | [`plot_nanopolish_qc()`](https://LRB-IIMCB.github.io/ninetails/reference/plot_nanopolish_qc.md) | Nanopolish QC tag distribution | [`nanopolish_qc()`](https://LRB-IIMCB.github.io/ninetails/reference/nanopolish_qc.md) output |
 | [`plot_squiggle_fast5()`](https://LRB-IIMCB.github.io/ninetails/reference/plot_squiggle_fast5.md) | Full read signal (fast5) | Fast5 files |
