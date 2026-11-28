@@ -55,7 +55,8 @@ Position reporting modes:
 \describe{
   \item{\code{"relative"}}{Each tail is scaled to the 0-1 range
     (0 = 5' end, 1 = 3' end) and split into 20 equal bins, so tails of
-    different lengths can be overlaid.}
+    different lengths can be overlaid. A residue lying exactly on a bin
+    edge is counted half in each of the two neighbouring bins.}
   \item{\code{"3prime"}}{Distance from the 3' end of the tail in
     nucleotides, binned every 5 nt.}
   \item{\code{"5prime"}}{Distance from the 5' end of the tail

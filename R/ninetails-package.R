@@ -124,6 +124,7 @@ utils::globalVariables(c(
   "instances",
   "count",
   "bin_index",
+  "weight",
   "fraction",
   "tail_pos",
   "counts",

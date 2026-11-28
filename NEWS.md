@@ -11,7 +11,9 @@
   or more non-As was counted once per residue, which inflated the `two` and
   `more` categories in `plot_nonA_abundance()`. The function also works with
   the default `grouping_factor = NA`, which failed before. Contributed by
-  Chen-Yang Su (#24) - Dziękuję! 
+  Chen-Yang Su (#24) - Dziękuję!
+* `plot_nonA_abundance()` works with the default `grouping_factor = NA`, which
+  failed before.
 
 
 # ninetails 2.0.0 (major release)

@@ -138,6 +138,11 @@ print(plt)
 The legend shows three categories: **single** (one non-A per read),
 **two** (exactly two), and **more** (three or more).
 
+The figure below was produced from simulated data with two groups of
+reads (WT and KO).
+
+![Bar chart showing the frequency of reads with one, two, or more non-A residues in two groups](../man/figures/nonA_abundance.png)
+
 
 ---
 
@@ -224,6 +229,60 @@ plt <- ninetails::plot_rug_density(rd_sub, base = "C", max_length = 200)
 ```
 
 ![Scatterplot with rug and density overlay showing positions of C residues](../man/figures/rug_plot.png)
+
+
+---
+
+## Non-A position metaplot
+
+`plot_nonA_metaplot()` shows where non-adenosine residues are located
+within poly(A) tails, pooled over all reads. Positions are binned and the fraction 
+of each residue's occurrences in each bin is drawn as a line. The fractions of 
+a given residue sum to 1, so the plot shows the positional distribution of non-As, 
+not how frequent they are. An alternative to rug plots. 
+
+```{r metaplot}
+plt <- ninetails::plot_nonA_metaplot(
+  residue_data = residue_data,
+  position     = "relative"
+)
+print(plt)
+```
+
+### Parameters
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `residue_data` | data.frame | *required* | Non-A residue table |
+| `grouping_factor` | character | `NA` | Grouping column; each group is drawn in a separate panel |
+| `position` | character | `"relative"` | X-axis: `"relative"` (0 = 5' end, 1 = 3' end, 20 bins), `"3prime"` or `"5prime"` (distance from the given end in nucleotides, binned every 5 nt) |
+| `base` | character | `"all"` | Residue to plot: `"C"`, `"G"`, `"U"`, or `"all"` |
+| `facet` | logical | `FALSE` | If `TRUE`, each residue is drawn in a separate panel |
+
+A single residue can be plotted, or each residue can be drawn in a
+separate panel. With `grouping_factor`, the panels form a grid with
+groups in rows and residues in columns:
+
+```{r metaplot-variants}
+# Single residue
+plt_U <- ninetails::plot_nonA_metaplot(residue_data, base = "U")
+
+# One panel per residue, split by sample
+plt_grid <- ninetails::plot_nonA_metaplot(
+  residue_data    = residue_data,
+  grouping_factor = "sample_name",
+  facet           = TRUE
+)
+```
+
+> **Note:** Position estimates are approximate, so the plot should be
+> read as a trend, not as exact coordinates.
+
+The figure below was produced from simulated data, in which U residues
+were placed mostly at the 3' end of the tail (uridylation), while C and G
+residues were placed internally.
+
+![Line plot showing the distribution of C, G, and U residues along poly(A) tails, with U enriched at the 3' end](../man/figures/metaplot.png)
 
 
 ---
@@ -339,6 +398,7 @@ ninetails::launch_signal_browser(
 | `plot_nonA_abundance()` | Reads with 1, 2, 3+ non-A residues | `residue_data` |
 | `plot_tail_distribution()` | Poly(A) tail length density | `class_data` or merged table |
 | `plot_rug_density()` | Non-A position scatterplot with density | `residue_data` |
+| `plot_nonA_metaplot()` | Non-A position distribution along the tail | `residue_data` |
 | `plot_panel_characteristics()` | Multi-panel composition summary | `class_data` + `residue_data` |
 | `plot_nanopolish_qc()` | Nanopolish QC tag distribution | `nanopolish_qc()` output |
 | `plot_squiggle_fast5()` | Full read signal (fast5) | Fast5 files |

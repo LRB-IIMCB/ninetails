@@ -2739,6 +2739,11 @@ plot_nonA_abundance <- function(residue_data, grouping_factor = NA) {
       paste0(grouping_factor, " is not a column of input dataset")
     )
   }
+  if (is.na(grouping_factor)) {
+    # no grouping: constant column so that the grouped code below applies
+    residue_data$sample <- "all reads"
+    grouping_factor <- "sample"
+  }
   nonA_counts <- ninetails::count_nonA_abundance(
     residue_data = residue_data,
     grouping_factor = grouping_factor
@@ -3752,7 +3757,8 @@ plot_tail_range_pod5 <- function(readname,
 #' \describe{
 #'   \item{\code{"relative"}}{Each tail is scaled to the 0-1 range
 #'     (0 = 5' end, 1 = 3' end) and split into 20 equal bins, so tails of
-#'     different lengths can be overlaid.}
+#'     different lengths can be overlaid. A residue lying exactly on a bin
+#'     edge is counted half in each of the two neighbouring bins.}
 #'   \item{\code{"3prime"}}{Distance from the 3' end of the tail in
 #'     nucleotides, binned every 5 nt.}
 #'   \item{\code{"5prime"}}{Distance from the 5' end of the tail
@@ -3892,19 +3898,29 @@ plot_nonA_metaplot <- function(residue_data,
   if (position == "relative") {
     bin_width <- .05
     # position equal to 1 (the very 3' end) belongs to the last bin
-    plot_data$bin_index <- pmin(floor(pos_from_5prime / plot_data$polya_length * 20), 19)
+    scaled_pos <- pos_from_5prime * 20 / plot_data$polya_length
+    plot_data$bin_index <- pmin(floor(scaled_pos), 19)
+    # a residue lying exactly on a bin edge counts half in each neighbouring
+    # bin; otherwise the upper bin gains in every tail of even length
+    on_edge <- scaled_pos == floor(scaled_pos) & scaled_pos > 0 & scaled_pos < 20
+    plot_data$weight <- ifelse(on_edge, .5, 1)
+    lower_half <- plot_data[on_edge, ]
+    lower_half$bin_index <- lower_half$bin_index - 1
+    plot_data <- rbind(plot_data, lower_half)
     max_bin <- 19
     x_label <- "\nrelative position within poly(A) tail (0 = 5' end, 1 = 3' end)"
     binning_note <- "Each tail was divided into 20 equal bins"
   } else if (position == "3prime") {
     bin_width <- 5
     plot_data$bin_index <- plot_data$est_nonA_pos %/% 5
+    plot_data$weight <- 1
     max_bin <- max(plot_data$bin_index)
     x_label <- "\ndistance from 3' end of poly(A) tail [nt]"
     binning_note <- "Positions were binned every 5 nucleotides"
   } else if (position == "5prime") {
     bin_width <- 5
     plot_data$bin_index <- pos_from_5prime %/% 5
+    plot_data$weight <- 1
     max_bin <- max(plot_data$bin_index)
     x_label <- "\ndistance from 5' end of poly(A) tail [nt]"
     binning_note <- "Positions were binned every 5 nucleotides"
@@ -3925,7 +3941,7 @@ plot_nonA_metaplot <- function(residue_data,
   # empty bins are filled with 0 so the lines do not interpolate across them
   plot_data <- plot_data %>%
     dplyr::group_by(!!!rlang::syms(group_cols), bin_index) %>%
-    dplyr::summarise(count = dplyr::n(), .groups = 'drop') %>%
+    dplyr::summarise(count = sum(weight), .groups = 'drop') %>%
     tidyr::complete(
       tidyr::nesting(!!!rlang::syms(group_cols)),
       bin_index = seq(0, max_bin),
@@ -3980,5 +3996,4 @@ plot_nonA_metaplot <- function(residue_data,
 
   return(metaplot)
 }
-
 
