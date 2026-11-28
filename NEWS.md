@@ -1,3 +1,19 @@
+# ninetails 2.0.1 (development)
+
+## Visualisation
+
+* **`plot_nonA_metaplot()`** plots the distribution of non-A residues along
+  poly(A) tails, for one residue or all, on one plot or in separate panels.
+
+## Bug fixes
+
+* **`count_nonA_abundance()` now counts reads, not residues.** A read with two
+  or more non-As was counted once per residue, which inflated the `two` and
+  `more` categories in `plot_nonA_abundance()`. The function also works with
+  the default `grouping_factor = NA`, which failed before. Contributed by
+  Chen-Yang Su (#24) - Dziękuję! 
+
+
 # ninetails 2.0.0 (major release)
 
 ## cDNA pipeline: dedicated poly(A) and poly(T) models

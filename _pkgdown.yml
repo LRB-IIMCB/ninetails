@@ -272,6 +272,7 @@ reference:
       - plot_multiple_gaf
       - plot_nanopolish_qc
       - plot_nonA_abundance
+      - plot_nonA_metaplot
       - plot_panel_characteristics
       - plot_residue_counts
       - plot_rug_density

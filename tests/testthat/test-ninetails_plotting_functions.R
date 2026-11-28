@@ -1685,3 +1685,230 @@ test_that("plot_tail_range_pod5 errors when no POD5 files found in workspace", {
     "No POD5 file found in workspace"
   )
 })
+
+###############################################################################
+# plot_nonA_metaplot
+################################################################################
+
+test_that("plot_nonA_metaplot errors on missing or empty residue_data", {
+  expect_error(plot_nonA_metaplot(), "Residue_data is missing")
+  expect_error(plot_nonA_metaplot(residue_data = data.frame()),
+               "Empty data frame provided as an input")
+})
+
+
+test_that("plot_nonA_metaplot errors on missing required columns", {
+  skip_if(!exists("residue_data_single"), "residue_data_single not loaded")
+  residue_data <- residue_data_single
+  residue_data$polya_length <- NULL
+
+  expect_error(plot_nonA_metaplot(residue_data = residue_data),
+               "Required columns missing: polya_length")
+})
+
+
+test_that("plot_nonA_metaplot validates grouping_factor and position", {
+  skip_if(!exists("residue_data_single"), "residue_data_single not loaded")
+  residue_data <- residue_data_single
+
+  expect_error(plot_nonA_metaplot(residue_data = residue_data,
+                                  grouping_factor = "no_such_column"),
+               "is not a column of input dataset")
+  expect_error(plot_nonA_metaplot(residue_data = residue_data,
+                                  position = 1),
+               "Position must be a single character string")
+  expect_error(plot_nonA_metaplot(residue_data = residue_data,
+                                  position = "middle"),
+               "Wrong position provided")
+})
+
+
+test_that("plot_nonA_metaplot validates base argument", {
+  skip_if(!exists("residue_data_single"), "residue_data_single not loaded")
+  residue_data <- residue_data_single
+
+  expect_error(plot_nonA_metaplot(residue_data = residue_data, base = "A"),
+               "Wrong base")
+  expect_error(plot_nonA_metaplot(residue_data = residue_data, base = "T"),
+               "Wrong base")
+  expect_error(plot_nonA_metaplot(residue_data = residue_data,
+                                  base = c("C", "G")),
+               "Base must be a single character string")
+})
+
+
+test_that("plot_nonA_metaplot errors when requested base is absent", {
+  skip_if(!exists("residue_data_single"), "residue_data_single not loaded")
+  residue_data <- residue_data_single
+  residue_data <- residue_data[residue_data$prediction != "C", ]
+
+  expect_error(plot_nonA_metaplot(residue_data = residue_data, base = "C"),
+               "No C residues found")
+})
+
+
+test_that("plot_nonA_metaplot validates facet argument", {
+  skip_if(!exists("residue_data_single"), "residue_data_single not loaded")
+  residue_data <- residue_data_single
+
+  expect_error(plot_nonA_metaplot(residue_data = residue_data, facet = "yes"),
+               "Facet must be logical")
+  expect_error(plot_nonA_metaplot(residue_data = residue_data, facet = NA),
+               "Facet must be logical")
+})
+
+
+test_that("plot_nonA_metaplot errors when no residue has a valid position", {
+  skip_if(!exists("residue_data_single"), "residue_data_single not loaded")
+  residue_data <- residue_data_single
+  residue_data$est_nonA_pos <- NA
+
+  expect_error(
+    suppressWarnings(plot_nonA_metaplot(residue_data = residue_data)),
+    "No residues with valid position left"
+  )
+})
+
+
+test_that("plot_nonA_metaplot warns and drops out-of-tail residues", {
+  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("dplyr")
+  skip_if_not_installed("tidyr")
+  skip_if(!exists("residue_data_single"), "residue_data_single not loaded")
+  residue_data <- residue_data_single
+  # position beyond the tail length cannot be placed
+  residue_data$est_nonA_pos[1] <- 1000
+
+  expect_warning(result <- plot_nonA_metaplot(residue_data = residue_data),
+                 "1 residue\\(s\\) with missing or out-of-tail position")
+  expect_s3_class(result, "gg")
+})
+
+
+test_that("plot_nonA_metaplot warns and drops predictions other than C, G, U", {
+  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("dplyr")
+  skip_if_not_installed("tidyr")
+  skip_if(!exists("residue_data_single"), "residue_data_single not loaded")
+  residue_data <- residue_data_single
+  residue_data$prediction[1] <- "A"
+  residue_data$prediction[2] <- NA
+
+  expect_warning(result <- plot_nonA_metaplot(residue_data = residue_data),
+                 "2 residue\\(s\\) with missing or out-of-tail position")
+  expect_s3_class(result, "gg")
+  expect_true(!any(is.na(result$data$prediction)))
+})
+
+
+test_that("plot_nonA_metaplot returns ggplot for every position mode", {
+  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("dplyr")
+  skip_if_not_installed("tidyr")
+  skip_if(!exists("residue_data_single"), "residue_data_single not loaded")
+  residue_data <- residue_data_single
+
+  expect_s3_class(plot_nonA_metaplot(residue_data = residue_data,
+                                     position = "relative"), "gg")
+  expect_s3_class(plot_nonA_metaplot(residue_data = residue_data,
+                                     position = "3prime"), "gg")
+  expect_s3_class(plot_nonA_metaplot(residue_data = residue_data,
+                                     position = "5prime"), "gg")
+})
+
+
+test_that("plot_nonA_metaplot base='all' facet=FALSE draws all residues in one panel", {
+  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("dplyr")
+  skip_if_not_installed("tidyr")
+  skip_if(!exists("residue_data_single"), "residue_data_single not loaded")
+  residue_data <- residue_data_single
+
+  result <- plot_nonA_metaplot(residue_data = residue_data)
+
+  expect_s3_class(result, "gg")
+  expect_equal(levels(result$data$prediction), c("C", "G", "U"))
+  expect_s3_class(result$facet, "FacetNull")
+})
+
+
+test_that("plot_nonA_metaplot single base keeps only the requested residue", {
+  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("dplyr")
+  skip_if_not_installed("tidyr")
+  skip_if(!exists("residue_data_single"), "residue_data_single not loaded")
+  residue_data <- residue_data_single
+
+  result_c <- plot_nonA_metaplot(residue_data = residue_data, base = "C")
+  result_g <- plot_nonA_metaplot(residue_data = residue_data, base = "G")
+  result_u <- plot_nonA_metaplot(residue_data = residue_data, base = "U")
+
+  expect_s3_class(result_c, "gg")
+  expect_equal(levels(result_c$data$prediction), "C")
+  expect_equal(levels(result_g$data$prediction), "G")
+  expect_equal(levels(result_u$data$prediction), "U")
+})
+
+
+test_that("plot_nonA_metaplot fractions of each residue sum to 1", {
+  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("dplyr")
+  skip_if_not_installed("tidyr")
+  skip_if(!exists("residue_data_single"), "residue_data_single not loaded")
+  residue_data <- residue_data_single
+
+  result <- plot_nonA_metaplot(residue_data = residue_data, base = "G")
+
+  expect_equal(sum(result$data$fraction), 1)
+})
+
+
+test_that("plot_nonA_metaplot facet=TRUE draws one panel per residue", {
+  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("dplyr")
+  skip_if_not_installed("tidyr")
+  skip_if(!exists("residue_data_single"), "residue_data_single not loaded")
+  residue_data <- residue_data_single
+
+  result <- plot_nonA_metaplot(residue_data = residue_data, facet = TRUE)
+
+  expect_s3_class(result, "gg")
+  expect_s3_class(result$facet, "FacetWrap")
+})
+
+
+test_that("plot_nonA_metaplot facet=TRUE grouped draws group x residue grid", {
+  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("dplyr")
+  skip_if_not_installed("tidyr")
+  skip_if(!exists("residue_data_grouped"), "residue_data_grouped not loaded")
+  residue_data <- residue_data_grouped
+
+  result <- plot_nonA_metaplot(residue_data = residue_data,
+                               grouping_factor = "group",
+                               facet = TRUE)
+
+  expect_s3_class(result, "gg")
+  expect_s3_class(result$facet, "FacetGrid")
+  expect_true("group" %in% colnames(result$data))
+})
+
+
+test_that("plot_nonA_metaplot facet=FALSE grouped draws one panel per group", {
+  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("dplyr")
+  skip_if_not_installed("tidyr")
+  skip_if(!exists("residue_data_grouped"), "residue_data_grouped not loaded")
+  residue_data <- residue_data_grouped
+
+  result <- plot_nonA_metaplot(residue_data = residue_data,
+                               grouping_factor = "group",
+                               base = "U")
+
+  expect_s3_class(result, "gg")
+  expect_s3_class(result$facet, "FacetWrap")
+  expect_equal(levels(result$data$prediction), "U")
+})
+
+
+
